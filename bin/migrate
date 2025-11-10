@@ -1,0 +1,20 @@
+#!usr/bin/env php
+<?php
+require_once __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/../app/config/env.php';
+
+use App\Migrations\Migration;
+
+if (DB_DRIVER === 'mysql') {
+    $pdo = new PDO("mysql:host=".DB_HOST.";port=".DB_PORT, DB_USER, DB_PASS);
+
+} elseif (DB_DRIVER === 'pgsql') {
+    $pdo = new PDO("pgsql:host=".DB_HOST.";port=".DB_PORT, DB_USER, DB_PASS);
+    
+} else {
+    die("Driver de base de données non supporté.");
+}
+$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+$migration = new Migration($pdo);
+$migration->run();
